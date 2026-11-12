@@ -13,18 +13,18 @@ section .text
     ret
 %endmacro
 
-%macro WHILE 4
+%macro WHILE 3
     ; %1 iterador
     ; %2 subrutina a llamar
     ; %3 Longitud
     ; %4 etiquetas unicas
-    .%4_inicio:
+    %%inicio:
         cmp %3, %1 ; longitud - posicion
-        jle .%4_fin
+        jle %%fin
         call %2
         inc %1
-        jmp .%4_inicio
-    .%4_fin:
+        jmp %%inicio
+    %%fin:
 %endmacro
 
 _minimo:
@@ -38,7 +38,7 @@ _minimo:
     mov ecx, 0 ; Primer indice del arreglo
     mov edx, [ebp + 12] ; Longitud del arreglo 
 
-    WHILE ecx, sub_minimo, edx, minimo
+    WHILE ecx, sub_minimo, edx
 
     .fin:
         pop esi
@@ -67,7 +67,7 @@ _maximo:
     mov ecx, 0 ; Primer indice del arreglo
     mov edx, [ebp + 12] ; Longitud del arreglo 
 
-    WHILE ecx, sub_maximo, edx, maximo
+    WHILE ecx, sub_maximo, edx
 
     .fin:
         pop esi
@@ -96,7 +96,7 @@ _sumatoria:
     mov ecx, 0 ; Primer indice del arreglo
     mov edx, [ebp + 12] ; Longitud del arreglo 
 
-    WHILE ecx, sub_sumatoria, edx, sumatoria
+    WHILE ecx, sub_sumatoria, edx
 
     .fin:
         pop esi
