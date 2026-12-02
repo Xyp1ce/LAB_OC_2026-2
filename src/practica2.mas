@@ -1,0 +1,141 @@
+SWITCH, input
+store selector
+load INICIO_CADENA
+store PTR
+
+CASE1, LoadImmi 1 // Minusculas
+Subt selector
+skipcond 400
+jump CASE2
+// Código aquí
+jns MINUSCULAS
+jump SWITCH
+
+CASE2, LoadImmi 2 // Convertir a Mayusculas
+subt selector
+skipcond 400
+jump CASE3 
+// Código aquí
+jns MAYUSCULAS
+jump SWITCH
+
+CASE3, Loadimmi 3 // Imprimir cadena
+subt selector
+SkipCond 400
+jump CASE4
+// Código aquí
+jns IMPRIMIR
+jump SWITCH
+
+CASE4, loadimmi 4 // Salir
+subt selector
+skipcond 400
+jump SWITCH // Ninguna de las anteriores
+TERMINAR, Halt
+
+MINUSCULAS, HEX 00
+SIGUIENTE_ITERACION_MIN, loadi PTR
+store caracter
+SkipCond 800 // comprobar caracter nulo
+// PTR == 00 
+jump FIN_MINUSCULAS
+// PTR != 00
+subt rango_inf_may
+SkipCond 800
+jump CONTINUAR // no
+load rango_sup_may
+subt caracter
+SkipCond 800 
+jump CONTINUAR // no
+// *PTR -= 32
+loadi PTR // si
+add offset
+StoreI PTR
+CONTINUAR, loadimmi 1 // Incrementar el puntero
+add PTR
+store PTR
+jump SIGUIENTE_ITERACION_MIN
+FIN_MINUSCULAS, jumpi MINUSCULAS
+
+MAYUSCULAS, HEX 00
+SIGUIENTE_ITERACION_MAY, loadi PTR
+store caracter
+SkipCond 800 // comprobar caracter nulo
+// PTR == 00 
+jump FIN_MAYUSCULAS
+// PTR != 00
+subt rango_inf_min
+SkipCond 800
+jump CONTINUAR_MAY // no
+load rango_sup_min
+subt caracter
+SkipCond 800 
+jump CONTINUAR_MAY // no
+// *PTR -= 32
+loadi PTR // si
+subt offset
+StoreI PTR
+CONTINUAR_MAY, loadimmi 1 // Incrementar el puntero
+add PTR
+store PTR
+jump SIGUIENTE_ITERACION_MAY
+FIN_MAYUSCULAS, jumpi MAYUSCULAS
+
+IMPRIMIR, HEX 00
+// Comprobar caracter nulo
+SIGUIENTE_ITERACION_IMPRIMIR, loadi PTR
+store caracter
+skipcond 0C00 // Es el caracter nulo? (*ptr > 00)
+jumpi IMPRIMIR// True
+Output
+// ptr++
+LoadImmi 1
+add PTR
+store PTR
+jump SIGUIENTE_ITERACION_IMPRIMIR
+
+PTR, HEX 00	
+INICIO_CADENA, ADR CADENA	
+/CADENA = "OrGaniZaciOn de Computadoras"	
+CADENA, DEC 79	
+DEC 114  	
+DEC 71	 	
+DEC 97			
+DEC 110	
+DEC 105	
+DEC 90	
+DEC 97	
+DEC 99	
+DEC 105	
+DEC 79	
+DEC 110	
+DEC 32	
+DEC 100	
+DEC 101	
+DEC 32	
+DEC 67	
+DEC 111	
+DEC 109
+DEC 112	
+DEC 117	
+DEC 116	
+DEC 97	
+DEC 100	
+DEC 111	
+DEC 114	
+DEC 97	
+DEC 115
+DEC 10	
+DEC 00	
+
+
+// Variables
+selector, DEC 0
+
+offset, DEC 32
+rango_inf_min, DEC 96
+rango_sup_min, DEC 123
+rango_inf_may, DEC 64
+rango_sup_may, DEC 91
+
+caracter, HEX 0

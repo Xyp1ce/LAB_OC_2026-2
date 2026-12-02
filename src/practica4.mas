@@ -1,0 +1,317 @@
+SWITCH, input 
+	store OPC
+	jump case1
+	// Pintar horizontal
+case1, loadimmi 1
+	subt OPC
+	SkipCond 400
+	jump case2
+	jns Pintar_Horizontal
+	jump SWITCH
+case2, loadimmi 2
+	subt OPC
+	skipcond 400
+	jump case3
+	jns Pintar_Vertical
+	jump SWITCH
+case3, loadimmi 3
+	subt OPC
+	SkipCond 400
+	jump case4
+	jns Pintar_Ajedrez
+	jump SWITCH
+case4, LoadImmi 4
+	subt OPC
+	SkipCond 400
+	jump case5
+	jns Pintar_Espiral
+case5, loadimmi 5
+	subt OPC
+	SkipCond 400
+	Halt
+	jump SWITCH
+
+Pintar_Espiral, Hex 0
+	Load D_BASE
+	Store D_PTR
+	Load M16
+	Store LEN_A
+	Load N15
+	Store LEN_D
+	Load N15
+	Store LEN_U
+	Load N14
+	Store LEN_L
+
+Ciclo_Espiral, Load LEN_A
+	Skipcond 800      
+	Jump Fin_Espiral
+	Store LIM
+	Load M16
+	Store INC         
+	Load NARANJA       
+	Store COLOR
+	JnS PINTAR
+	Load D_PTR
+	Add N1
+	Store D_PTR
+	Load LEN_A
+	Subt N2
+	Store LEN_A
+
+	Load LEN_D
+	Skipcond 800
+	Jump Fin_Espiral
+	Store LIM
+	Load N1
+	Store INC          
+	JnS PINTAR
+	
+	Load D_PTR
+	Add N16
+	Store D_PTR
+	Load LEN_D
+	Subt N2
+	Store LEN_D
+
+	Load LEN_U
+	Skipcond 800
+	Jump Fin_Espiral
+	Store LIM
+	Load N16
+	Store INC         
+	JnS PINTAR
+	Load D_PTR
+	Add NEG1
+	Store D_PTR
+	Load LEN_U
+	Subt N2
+	Store LEN_U
+
+	Load LEN_L
+	Skipcond 800
+	Jump Fin_Espiral
+	Store LIM
+	Load NEG1
+	Store INC          
+	JnS PINTAR
+	Load D_PTR
+	Add M16
+	Store D_PTR
+	Load LEN_L
+	Subt N2
+	Store LEN_L
+
+	Jump Ciclo_Espiral
+
+Fin_Espiral, JumpI Pintar_Espiral
+
+Pintar_Vertical, Hex 0
+Load M16
+Store LIM
+Load M8
+Store WHILE
+Load D_BASE
+Store D_PTR
+Vertical, LOAD ROJO
+	Store COLOR
+	load M16 // Incrementar en renglones
+	store INC
+	JnS PINTAR
+	Load D_PTR
+	Add N1 // Cambio de columna
+	store D_PTR
+	load N16
+	store INC
+	Load AZUL
+	store COLOR
+	Jns PINTAR
+	Load WHILE
+	Subt N1
+	Store WHILE
+	SkipCond 0C00
+	JumpI Pintar_Vertical
+	Load D_PTR
+	Add N1
+	Store D_PTR
+	Jump Vertical
+
+Pintar_Ajedrez, Hex 0
+	Load D_BASE
+	Store D_PTR
+	Load N4
+	Store BUCLES_4 
+
+Ciclo_Ajedrez, JnS Fila_Blanco_Rojo 
+	JnS Fila_Blanco_Rojo 
+	JnS Fila_Rojo_Blanco   
+	JnS Fila_Rojo_Blanco  
+
+	Load BUCLES_4
+	Subt N1
+	Store BUCLES_4
+	SkipCond 0C00         
+	JumpI Pintar_Ajedrez   
+	Jump Ciclo_Ajedrez     
+
+Fila_Blanco_Rojo, Hex 0
+	Load N4
+	Store BUCLES_COL     
+
+Ciclo_FB_R, Load BLANCO
+	Store COLOR
+	Load N2
+	Store LIM
+	Load N1
+	Store INC
+	JnS PINTAR
+	Load D_PTR
+	Add N1
+	Store D_PTR            
+
+	Load NEGRO
+	Store COLOR
+	Load N2
+	Store LIM
+	Load N1
+	Store INC
+	JnS PINTAR
+	Load D_PTR
+	Add N1
+	Store D_PTR
+
+	Load BUCLES_COL
+	Subt N1
+	Store BUCLES_COL
+	SkipCond 0C00
+	JumpI Fila_Blanco_Rojo 
+	Jump Ciclo_FB_R        
+
+Fila_Rojo_Blanco, Hex 0
+	Load N4
+	Store BUCLES_COL2      
+
+Ciclo_FR_B, Load NEGRO
+	Store COLOR
+	Load N2
+	Store LIM
+	Load N1
+	Store INC
+	JnS PINTAR
+	Load D_PTR
+	Add N1
+	Store D_PTR
+
+	Load BLANCO
+	Store COLOR
+	Load N2
+	Store LIM
+	Load N1
+	Store INC
+	JnS PINTAR
+	Load D_PTR
+	Add N1
+	Store D_PTR
+
+	Load BUCLES_COL2
+	Subt N1
+	Store BUCLES_COL2
+	SkipCond 0C00
+	JumpI Fila_Rojo_Blanco
+	Jump Ciclo_FR_B        
+	
+Pintar_Horizontal, HEX 0
+LOAD M16
+Store LIM  /asignar limite 16
+LOAD M8
+Store WHILE
+Load D_BASE / apuntamos al inicio del display
+Store D_PTR
+Horizontal, LOAD ROJO
+	Store COLOR /asignar color
+	LOAD N1
+	Store INC /asignar inc, seguir en columnas
+	JnS PINTAR
+	Load D_PTR
+	ADD M16
+	Store D_PTR /avanzar columna
+	LOAD AZUL
+	Store COLOR/asignar color
+	LOAD NEG1
+	Store INC /asignar inc, subir en renglones
+	JnS PINTAR
+	load WHILE
+	subt N1
+	store WHILE
+	SkipCond 0C00
+	JumpI Pintar_Horizontal
+	load D_PTR
+	Add M16
+	store D_PTR
+	Jump Horizontal
+
+/SUBRUTINA PINTAR
+COLOR, HEX 0000
+I_P, DEC 0
+INC, DEC 0
+LIM, DEC 0
+PINTAR, HEX 0
+        LoadImmi 0
+        Store I_P
+P_FOR,  LOAD I_P
+        Subt LIM
+        SkipConD 0C00 /i != 0
+        Jump P_RETURN
+        /PINTAR
+        LOAD COLOR
+        StoreI D_PTR
+        /AVANZAR APUNTADOR
+        Load D_PTR
+        Add INC
+        Store D_PTR
+        /i++
+        LOAD I_P
+        Add N1
+        Store I_P
+        Jump P_FOR
+P_RETURN,Load D_PTR
+        Subt INC
+        Store D_PTR /REGRESAR A LA ULTIMA CELDA PINTADA
+        JumpI PINTAR
+
+OPC, DEC 0
+
+D_BASE, DEC 3840
+D_FIN, HEX 0FFF
+D_PTR, HEX 0F00
+WHILE, DEC 0
+WHILE_4, DEC 0
+WHILE_2, DEC 0
+/R: X111 1100 0000 0000  -> HEX 7C00
+/G: X000 0011 1110 0000  -> HEX 03E0
+/B: X000 0000 0001 1111  -> HEX 001F
+ROJO, HEX 7C00
+VERDE, HEX 03E0
+AZUL, HEX 001F
+NEGRO, HEX 0000
+BLANCO, HEX FFFF
+M16, DEC 16
+N16, DEC -16
+N15, DEC 15
+N1, DEC 1
+N2, DEC 2
+N3, DEC 3
+N4, DEC 4
+M8, DEC 8
+NEG1, DEC -1
+
+BUCLES_4, DEC 0
+BUCLES_COL, DEC 0
+BUCLES_COL2, DEC 0
+
+LEN_A, DEC 0
+LEN_D, DEC 0
+LEN_U, DEC 0
+LEN_L, DEC 0
+N14, DEC 14
+NARANJA, HEX 7E00 

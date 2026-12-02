@@ -1,0 +1,127 @@
+//SCANF
+SWITCH,Input
+Store SELECTOR
+
+// Input
+CASO1,LoadImmi 1
+Subt SELECTOR
+SkipCond 400
+JUMP CASO2
+JnS INPUT 
+Jump SWITCH
+
+// Multiplicar
+CASO2,LoadImmi 2
+Subt SELECTOR
+SkipCond 400
+JUMP CASO3
+JNS MUL 
+load sum
+Output
+Jump SWITCH
+
+// Dividir
+CASO3, LoadImmi 3
+Subt SELECTOR
+SkipCond 400
+JUMP CASO4
+jns DIV
+load cociente
+Output 
+load residuo
+Output
+Jump SWITCH
+
+// Salir
+CASO4,LoadImmi 4
+Subt SELECTOR
+SkipCond 400
+Jump SWITCH
+TERMINAR,halt
+
+INPUT, HEX 00
+//SCANF
+Input
+Store A 
+/SCANF
+Input
+Store B
+// C = I = 0
+JumpI INPUT
+
+MUL, HEX 0
+// Respaldar datos
+LoadImmi 0
+Store sum
+load B
+store contador
+load A
+store factor
+// if (contador > factor)
+load contador
+Subt factor
+SkipCond 800
+Jump WHILE
+OPTIMIZAR, load factor
+store temp
+load contador
+store factor
+load temp
+store contador
+WHILE, load contador
+SkipCond 800
+JumpI MUL
+// sum += factor
+load factor
+Add sum
+store sum
+// contador--
+load contador
+Subt ONE
+store contador
+jump WHILE
+
+DIV, HEX 0
+// A / B
+// copia de datos
+load A
+store residuo
+load B
+// Comprobar B
+skipcond 800 // B > 0
+// B == 0
+jump B_CERO
+// B > 0
+WHILE_DIV, load residuo
+subt B
+skipcond 000 // Podemos seguir restando? 
+jump HACER_DIV // >= 0 -> SI
+jumpi DIV // < 0 -> NO
+HACER_DIV,store residuo
+// cociente++
+load ONE 
+add cociente
+store cociente
+jump WHILE_DIV
+B_CERO, loadimmi 0
+store residuo 
+store cociente
+jumpi DIV
+
+// Opcion
+SELECTOR, DEC 0
+//MAIN
+A, DEC 0
+B, DEC 0
+// MUL
+temp, DEC 0
+contador, DEC 0
+factor, DEC 0
+sum, DEC 0
+// DIV
+divisor, DEC 0
+dividendo, DEC 0
+cociente, DEC 0
+residuo, DEC 0
+
+ONE, DEC 1

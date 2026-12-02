@@ -1,0 +1,125 @@
+SWITCH, input 
+store colector
+
+// CASE 1 - Ingresar números
+CASE1, loadimmi 1
+subt colector
+SkipCond 400
+jump CASE2
+jns INPUT
+jump SWITCH
+
+
+// CASE 2 - Corrimiento a la izquierda
+CASE2, loadimmi 2
+subt colector
+SkipCond 400
+jump CASE3 
+jns SHIFT_LEFT
+jump SWITCH
+
+// CASE 3 - Corrimiento a la derecha
+CASE3, loadimmi 3
+subt colector
+SkipCond 400
+jump CASE4
+jns SHIFT_RIGHT
+jump SWITCH
+
+
+// CASE4 - Terminar
+CASE4, loadimmi 4
+subt colector
+SkipCond 400
+jump SWITCH
+Halt
+
+INPUT, hex 00
+input
+store SH_A
+input
+store SH_B
+jumpi INPUT
+
+SHIFT_LEFT, hex 00
+// Respaldar datos
+load SH_B
+store contador_while
+LoadImmi 0
+Store SH_R
+load SH_A
+store factor
+jump X
+NEXT_ITER_SHL, load SH_R
+store factor
+loadimmi 0
+store SH_R
+X, loadimmi 2
+store contador
+WHILE, load factor 
+// sum += factor
+Add SH_R
+store SH_R
+// contador--
+load contador
+Subt ONE
+store contador
+skipcond 800
+jump SUBT_CONTADOR_WHILE
+jump WHILE
+SUBT_CONTADOR_WHILE, load contador_while
+subt ONE
+store contador_while
+skipcond 800
+jump END
+jump NEXT_ITER_SHL
+END, load SH_R
+output
+jumpi SHIFT_LEFT
+
+SHIFT_RIGHT, hex 00
+load SH_A
+store residuo
+load SH_B
+store contador_while
+loadimmi 0
+store SH_R
+jump WHILE_DIV
+NEXT_ITER_SHR, load SH_R
+store residuo
+loadimmi 0
+store SH_R
+WHILE_DIV, load residuo
+subt divisor
+skipcond 000 // Podemos seguir restando?
+jump HACER_DIV // >= 0 -> SI
+jump SUBT_CONT_WHILE // < 0 -> NO
+HACER_DIV,store residuo
+// cociente++
+load ONE
+add SH_R
+store SH_R
+jump WHILE_DIV
+SUBT_CONT_WHILE, load contador_while
+subt ONE
+store contador_while
+skipcond 400
+jump NEXT_ITER_SHR
+END1, load SH_R
+output
+jumpi SHIFT_RIGHT
+
+MUL, HEX 0
+
+
+ONE, dec 1
+colector, dec 0
+SH_A, dec 0
+SH_B, dec 0
+SH_R, dec 0
+contador_while, dec 0
+contador, dec 0
+factor, dec 0
+cociente, dec 0
+divisor, dec 2
+residuo, dec 0
